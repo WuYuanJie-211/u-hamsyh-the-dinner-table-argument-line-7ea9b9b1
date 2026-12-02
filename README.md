@@ -8,9 +8,9 @@ One plain-text sentence for the make.fun bounty [The Dinner Table Argument Line]
 
 ## The line
 
-> Your grandma's 'secret recipe' is a can of soup — the label was still on the tin at Christmas, and the whole table pretended not to notice.
+> Mom's 'secret' Thanksgiving gravy is a $2 can from the supermarket — I found the empty tin in the trash, and the lid says 'just add water' right on it.
 
-139 characters, one sentence, zero insider lore — something a guest would actually blurt out mid-meal.
+151 characters, one sentence, zero insider lore — something a guest would actually blurt out mid-meal.
 
 ## Verify
 

@@ -1,48 +1,46 @@
 import { chmodSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 
-const ENTRY_LINE: string =
-  "Your grandma's 'secret recipe' is a can of soup — the label was still on the tin at Christmas, and the whole table pretended not to notice.";
+const LINE: string =
+  "Mom's 'secret' Thanksgiving gravy is a $2 can from the supermarket — I found the empty tin in the trash, and the lid says 'just add water' right on it.";
 
-const OUTPUT_DIR: string = "/output";
-const OUTPUT_FILE: string = "/output/entry.txt";
+const OUT_DIR: string = "/output";
+const OUT_PATH: string = "/output/entry.txt";
+const MAX_LEN: number = 180;
 
-function fail(message: string): never {
-  throw new Error(message);
-}
-
-function guardLine(line: string): void {
-  if (line.length === 0 || line.length > 180) {
-    fail(`entry line is ${line.length} characters, must be 1-180`);
+function checkLine(line: string): void {
+  if (line.length === 0 || line.length > MAX_LEN) {
+    throw new Error(`line is ${line.length} chars, must be 1-${MAX_LEN}`);
   }
   if (line.includes("\n") || line.includes("\r")) {
-    fail("entry line must be a single line");
+    throw new Error("line must be a single line");
   }
-  if (!line.endsWith(".")) {
-    fail("entry line must be a single sentence ending with a period");
+  const periods: number = (line.match(/\./g) ?? []).length;
+  if (periods !== 1 || !line.endsWith(".")) {
+    throw new Error("line must be exactly one sentence ending with a period");
   }
 }
 
 function main(): void {
-  guardLine(ENTRY_LINE);
+  console.log(LINE);
+  console.log(`chars: ${LINE.length} / ${MAX_LEN}`);
+  if (LINE.length > MAX_LEN) {
+    console.error(`entry over limit: ${LINE.length} chars > ${MAX_LEN}`);
+    process.exit(1);
+  }
 
-  mkdirSync(OUTPUT_DIR, { recursive: true });
+  checkLine(LINE);
 
-  writeFileSync(OUTPUT_FILE, ENTRY_LINE, { encoding: "utf8" });
-  chmodSync(OUTPUT_FILE, 0o644);
+  mkdirSync(OUT_DIR, { recursive: true });
+  writeFileSync(OUT_PATH, LINE, { encoding: "utf8" });
+  chmodSync(OUT_PATH, 0o644);
 
-  const mode: number = statSync(OUTPUT_FILE).mode & 0o777;
+  const written: string = readFileSync(OUT_PATH, { encoding: "utf8" });
+  if (written !== LINE) {
+    throw new Error("entry.txt content does not match the line");
+  }
+  const mode: number = statSync(OUT_PATH).mode & 0o777;
   if (mode !== 0o644) {
-    fail(`entry.txt mode is ${mode.toString(8)}, expected 644`);
-  }
-
-  const back: string = readFileSync(OUTPUT_FILE, { encoding: "utf8" });
-  if (back !== ENTRY_LINE) {
-    fail("entry.txt content does not match the entry line");
-  }
-
-  const modeAgain: number = statSync(OUTPUT_FILE).mode & 0o777;
-  if (modeAgain !== 0o644) {
-    fail(`entry.txt mode changed to ${modeAgain.toString(8)} after read-back`);
+    throw new Error(`entry.txt mode is ${mode.toString(8)}, expected 644`);
   }
 }
 
